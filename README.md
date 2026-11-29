@@ -1,33 +1,25 @@
-# Ojasv Issar · portfolio
+# Shruti Chhikara · portfolio
 
-Personal site of Ojasv Issar, data scientist and AI/ML engineer in Vancouver, BC.
-Live at **[ojasvissar.tech](https://ojasvissar.tech)**.
+Personal portfolio of Shruti Chhikara, Software Engineer at Microsoft, working in Windows.
 
-A single-page trail guide: painted hero, about and field credential, services signpost,
-project field diary, client reviews, work-experience survey map, toolkit tree rings,
-education, publications, and a contact postcard with a booking calendar. The footer is a
-contour mountain whose pins link back to every section. Day and night themes follow the
-visitor's clock.
+The site retains its illustrated trail-guide design: animated landscape, day/night theme,
+contour maps, professional experience timeline, interactive skill rings, project journal,
+research, education, achievements, and postcard contact section.
 
-Plain HTML, CSS and JavaScript, no build step.
+Plain HTML, CSS, and JavaScript with no build step.
 
 ```
-index.html          the main page
-blog.html           field notes (blog)
-resume.html         résumé viewer (PDF on a contour map)
-info/index.html     contact card (the /info page)
-css/style.css       all styles, day and night
-js/script.js        interactions and generated scenery (maps, contours, diary, footer)
-assets/
-  hero/             painted hero layers and birds
-  photos/           portrait, campus, lake and trail photos
-  logos/            client and employer logos
-  projects/         project diary figures (three per project)
-  stamps/           postcard stamp
-  icons/            favicons and app icons (tiger stamp)
-  social/           Open Graph preview image
-  docs/             résumé PDF
-favicon.ico, site.webmanifest, robots.txt, sitemap.xml, CNAME
+index.html          main portfolio
+blog.html           field-notes placeholder
+resume.html         résumé viewer (assets/docs/Shruti-Chhikara-Resume.pdf)
+info/index.html     contact card
+css/style.css       visual system, themes, and responsive layouts
+js/script.js        interactions, generated scenery, maps, journal, and visualizations
+assets/hero/        painted landscape layers and birds
+assets/icons/       generic mountain favicon and app icons
+assets/stamps/      postcard stamp artwork
+assets/docs/        current résumé PDF
 ```
 
 Run locally with any static server, e.g. `python3 -m http.server`.
+Set the deployment domain before adding canonical URLs or sitemap entries.

@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   ojasv issar · trail guide portfolio
+  shruti chhikara · trail guide portfolio
    the hero is four painted layers (assets/); every other landscape
    is generated here with seeded random and plain svg.
    ───────────────────────────────────────────────────────────── */
@@ -12,6 +12,15 @@
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var f = function (n) { return Math.round(n * 10) / 10; };
+
+  /* Keep the source sections and their interaction hooks intact while presenting the approved story order. */
+  var main = $("main");
+  if (main) {
+    ["about", "experience", "trusted", "services", "pack", "writing", "work", "ridge-sep", "education", "reviews", "book"].forEach(function (key) {
+      var section = key === "trusted" || key === "ridge-sep" ? $("." + key, main) : $("#" + key, main);
+      if (section) main.appendChild(section);
+    });
+  }
 
   function rng(seed) {
     return function () {
@@ -192,55 +201,6 @@
     // start once the tagline has risen in (and, on a first visit, once the clouds have parted)
     var go = function () { setTimeout(step, 2200); };
     if (document.documentElement.classList.contains("intro-on")) document.addEventListener("intro:done", go, { once: true }); else go();
-  })();
-
-  /* ── cal.com booking: loaded only when someone scrolls near it, themed with the page ── */
-  (function () {
-    var host = $("#cal-inline");
-    if (!host) return;
-    var loaded = false, NS = "30min";
-    var theme = function () { return "dark"; };   // the calendar stays dark against the postcard, whatever the hour
-    // phones get a plain "book a call" link instead (.book-call), so the heavy frame is never fetched there
-    var phone = window.matchMedia("(max-width: 600px)");
-    if (phone.addEventListener) phone.addEventListener("change", function () { if (!phone.matches) load(); });
-    function load() {
-      if (loaded || phone.matches) return; loaded = true;
-      (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var d = C.document;
-        C.Cal = C.Cal || function () { var cal = C.Cal, ar = arguments;
-          if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; }
-          if (ar[0] === L) { var api = function () { p(api, arguments); }, namespace = ar[1]; api.q = api.q || [];
-            if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; }
-          p(cal, ar); };
-      })(window, "https://app.cal.com/embed/embed.js", "init");
-      // keep the placeholder over the card until cal.com's frame has actually drawn
-      var skel = $(".cal-skel", host);
-      if (skel) {
-        var gone = function () { skel.classList.add("done"); setTimeout(function () { skel.remove(); }, 400); };
-        new MutationObserver(function (m, mo) {
-          var fr = host.querySelector("iframe");
-          if (!fr) return;
-          mo.disconnect(); fr.addEventListener("load", function () { setTimeout(gone, 350); }, { once: true });
-          setTimeout(gone, 8000);
-        }).observe(host, { childList: true, subtree: true });
-      }
-      Cal("init", NS, { origin: "https://cal.com" });
-      Cal.ns[NS]("inline", { elementOrSelector: "#cal-inline", calLink: host.getAttribute("data-cal-link"), config: { layout: "month_view", theme: theme() } });
-      Cal.ns[NS]("ui", { theme: theme(), hideEventTypeDetails: false, layout: "month_view",
-        cssVarsPerTheme: { dark: { "cal-brand": "#d9a932" } } });
-    }
-    // load it in a quiet moment: some seconds after the page settles AND once the reader has stopped scrolling,
-    // so its heavy frame never lands mid-scroll. hovering or clicking a contact link loads it at once.
-    var lastScroll = Date.now(), armed = false;
-    window.addEventListener("scroll", function () { lastScroll = Date.now(); }, { passive: true });
-    var quiet = function () { if (loaded) return; if (Date.now() - lastScroll > 1500) load(); else setTimeout(quiet, 700); };
-    var arm = function () { if (!armed) { armed = true; setTimeout(quiet, 5000); } };
-    if (document.readyState === "complete") arm(); else window.addEventListener("load", arm, { once: true });
-    $$('a[href="#book"]').forEach(function (a) { a.addEventListener("pointerenter", load, { once: true }); a.addEventListener("click", load); });
-    if (location.hash === "#book") load();
-    if ("IntersectionObserver" in window) {
-      var cio2 = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { load(); cio2.disconnect(); } }, { rootMargin: "600px" });
-      cio2.observe(host);
-    } else load();
   })();
 
   /* writing: copy the paper's BibTeX */
@@ -554,41 +514,76 @@
 
   /* ── project figures ───────────────────────────────────── */
   var PARKS = {
-    reddit: [
-      ["reddit-1", "<b>The source:</b> every r/UBC post from the last seven days"],
-      ["reddit-2", "<b>The pipeline:</b> four Lambdas on AWS SAM, run weekly by EventBridge"],
-      ["reddit-3", "<b>The digest:</b> Llama 3 sorts, Claude summarises, Postmark delivers (example content)"]
+    "financial-news": [
+      ["Headline corpus", "FNSPID financial news headlines", "market"],
+      ["Sentiment", "Financial headline sentiment analysis", "sentiment"],
+      ["Market context", "Historical stock-price data", "prices"]
     ],
-    crop: [
-      ["crop-1", "<b>The inputs:</b> Sentinel-2 imagery, HRRR weather, climate records and USDA yields"],
-      ["crop-2", "<b>The model:</b> a SimCLR-pretrained PVT, then spatial and temporal attention"],
-      ["crop-3", "<b>The season:</b> the temporal transformer reads April to October"]
+    "scat-h": [
+      ["Input signals", "Cardiotocography data", "signal"],
+      ["Hybrid model", "CatBoost and other classifiers", "pipeline"],
+      ["Research", "Fetal health classification", "research"]
     ],
-    asteroid: [
-      ["ast-1", "<b>The problem:</b> about 0.2% of 958,524 records are hazardous"],
-      ["ast-2", "<b>The pipeline:</b> RFECV, robust scaling and XGBoost, tested against other models"],
-      ["ast-3", "<b>Test results:</b> 89% recall and 99.7% precision on 187,720 held-out rows"]
+    lgrnet: [
+      ["Market features", "NIFTY50 market indicators", "market"],
+      ["News features", "News sentiment", "sentiment"],
+      ["Model", "Stacked hybrid open-price prediction", "pipeline"]
     ],
-    disaster: [
-      ["dd-1", "<b>Overview:</b> losses, aid and disaster counts on one map, filtered by type, date and country"],
-      ["dd-2", "<b>AI Explorer:</b> ask in plain English, get a filtered table"],
-      ["dd-3", "<b>The assistant:</b> Claude turns a question into a dataset query"]
+    instagram: [
+      ["Post features", "Instagram post dataset", "social"],
+      ["Hashtags", "BERT-based hashtag modelling", "pipeline"],
+      ["Analysis", "Engagement and popularity factors", "research"]
     ],
-    temp: [
-      ["temp-1", "<b>222 years:</b> Berkeley Earth land temperature records, 1800 to 2022"],
-      ["temp-2", "<b>Model benchmark:</b> linear regression, random forest and kernel SVR on a time split"],
-      ["temp-3", "<b>2030 projection:</b> about 10.56°C, roughly 2°C above the 1951 to 1980 baseline"]
+    food: [
+      ["Input", "Streamlit preference questionnaire", "recommendation"],
+      ["Ratings", "Customer ratings for dishes", "recommendation"],
+      ["Recommendation", "Ten suggested dishes", "recommendation"]
+    ],
+    fly: [
+      ["Application", "Flight-booking system · team of four", "flight"],
+      ["Contribution", "Java login and registration microservice", "pipeline"],
+      ["Deployment", "AWS EC2", "flight"]
+    ],
+    soola: [
+      ["Product", "Wine quality prediction", "wine"],
+      ["Models", "Logistic regression · SVM · random forest · KNN", "pipeline"],
+      ["Reported result", "Random forest · 92% accuracy", "wine"]
     ]
   };
+
+  function escapeText(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function projectArt(title, detail, kind) {
+    var t = escapeText(title), d = escapeText(detail);
+    var art = {
+      market: '<path d="M90 254H548M100 232L176 205L246 218L320 163L395 185L472 130L540 149" fill="none" stroke="#a8481f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="176" cy="205" r="8" fill="#d9a932"/><circle cx="320" cy="163" r="8" fill="#d9a932"/><circle cx="472" cy="130" r="8" fill="#d9a932"/><text x="92" y="286" font-size="16">PRICE SERIES · ILLUSTRATIVE</text>',
+      sentiment: '<rect x="90" y="132" width="155" height="84" rx="8" fill="#e6dfc9" stroke="#b6a681" stroke-width="2"/><rect x="395" y="132" width="155" height="84" rx="8" fill="#e6dfc9" stroke="#b6a681" stroke-width="2"/><text x="168" y="166" text-anchor="middle">NEWS HEADLINES</text><text x="168" y="194" text-anchor="middle" font-size="15">SENTIMENT</text><text x="472" y="166" text-anchor="middle">MARKET DATA</text><text x="472" y="194" text-anchor="middle" font-size="15">PRICE SERIES</text><path d="M250 174H390" stroke="#a8481f" stroke-width="4" stroke-dasharray="8 7"/>',
+      prices: '<path d="M92 235H545M112 218L160 193L207 211L258 166L312 177L368 139L419 154L480 119L530 126" fill="none" stroke="#76836a" stroke-width="6" stroke-linecap="round"/><path d="M112 244C200 231 277 199 360 183S469 152 530 141" fill="none" stroke="#a8481f" stroke-width="4" stroke-dasharray="9 6"/><text x="112" y="282" font-size="16">HISTORICAL PRICE SERIES · ILLUSTRATIVE</text>',
+      signal: '<path d="M90 188H135L151 174L168 202L184 135L203 235L220 168L239 188H545" fill="none" stroke="#a8481f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="318" y="264" text-anchor="middle" font-size="17">CARDIOTOCOGRAPHY SIGNAL</text>',
+      pipeline: '<g fill="#e6dfc9" stroke="#b6a681" stroke-width="2"><rect x="72" y="148" width="132" height="72" rx="8"/><rect x="254" y="148" width="132" height="72" rx="8"/><rect x="436" y="148" width="132" height="72" rx="8"/></g><path d="M205 184H252M387 184H434" stroke="#a8481f" stroke-width="4" stroke-dasharray="7 6"/><text x="138" y="190" text-anchor="middle">INPUTS</text><text x="320" y="190" text-anchor="middle">MODEL</text><text x="502" y="190" text-anchor="middle">ANALYSIS</text>',
+      research: '<circle cx="190" cy="190" r="53" fill="#e7ddc0" stroke="#a8481f" stroke-width="3"/><circle cx="320" cy="190" r="53" fill="#e7ddc0" stroke="#a8481f" stroke-width="3"/><circle cx="450" cy="190" r="53" fill="#e7ddc0" stroke="#a8481f" stroke-width="3"/><text x="190" y="195" text-anchor="middle">DATA</text><text x="320" y="195" text-anchor="middle">METHOD</text><text x="450" y="195" text-anchor="middle">FINDINGS</text>',
+      social: '<rect x="100" y="112" width="145" height="144" rx="10" fill="#e5d6bd" stroke="#b6a681" stroke-width="2"/><circle cx="172" cy="166" r="34" fill="#d9a932"/><path d="M269 145h258M269 184h206M269 223h230" stroke="#76836a" stroke-width="8" stroke-linecap="round"/><text x="172" y="294" text-anchor="middle" font-size="16">POST FEATURES</text><text x="397" y="294" text-anchor="middle" font-size="16">HASHTAGS · ENGAGEMENT</text>',
+      wine: '<path d="M190 125h94l-10 73c-3 19-16 31-37 34-21-3-34-15-37-34zM237 233v42M206 278h62" fill="none" stroke="#a8481f" stroke-width="5" stroke-linejoin="round"/><path d="M200 191h73" stroke="#d9a932" stroke-width="20" opacity=".8"/><circle cx="390" cy="158" r="12" fill="#76836a"/><circle cx="430" cy="180" r="12" fill="#a8481f"/><circle cx="390" cy="206" r="12" fill="#d9a932"/><text x="430" y="252" text-anchor="middle" font-size="16">MODEL COMPARISON</text>',
+      recommendation: '<rect x="70" y="122" width="170" height="128" rx="8" fill="#e6dfc9" stroke="#b6a681" stroke-width="2"/><rect x="290" y="122" width="260" height="128" rx="8" fill="#e6dfc9" stroke="#b6a681" stroke-width="2"/><circle cx="104" cy="162" r="9" fill="#a8481f"/><circle cx="104" cy="198" r="9" fill="#d9a932"/><path d="M126 162h82M126 198h82M322 151h192M322 184h170M322 217h180" stroke="#76836a" stroke-width="7" stroke-linecap="round"/><text x="155" y="280" text-anchor="middle" font-size="15">PREFERENCES</text><text x="420" y="280" text-anchor="middle" font-size="15">DISH SUGGESTIONS</text>',
+      flight: '<path d="M92 224C194 107 282 257 381 143S491 117 542 164" fill="none" stroke="#a8481f" stroke-width="4" stroke-dasharray="9 7"/><circle cx="100" cy="215" r="15" fill="#d9a932"/><circle cx="535" cy="164" r="15" fill="#76836a"/><rect x="214" y="145" width="206" height="90" rx="8" fill="#e6dfc9" stroke="#b6a681" stroke-width="2"/><text x="317" y="180" text-anchor="middle">LOGIN / REGISTER</text><text x="317" y="209" text-anchor="middle" font-size="15">JAVA MICROSERVICE</text>'
+    }[kind] || "";
+    return '<svg class="jn-art" viewBox="0 0 640 400" role="img" aria-label="Illustrative diagram, not a screenshot: ' + t + '. ' + d + '">' +
+      '<rect width="640" height="400" fill="#f3ecd9"/><path d="M0 68H640M0 350H640" stroke="#b6a681" stroke-width="2"/>' +
+      '<text x="38" y="42" fill="#765b36" font-family="DM Mono, monospace" font-size="14" letter-spacing="2">ILLUSTRATIVE · NOT A SCREENSHOT</text>' +
+      '<rect x="38" y="86" width="564" height="230" rx="8" fill="#fbf8ee" stroke="#b6a681" stroke-width="2"/>' + art +
+      '<text x="42" y="346" fill="#232b1c" font-family="Josefin Sans, sans-serif" font-size="21" font-weight="700">' + t + '</text>' +
+      '<text x="42" y="382" fill="#6d6a58" font-family="DM Mono, monospace" font-size="14">' + d + '</text></svg>';
+  }
 
   // each project's screens, taped into its journal page
   $$("[data-park]").forEach(function (park) {
     var P = PARKS[park.getAttribute("data-park")], host = $("[data-shots]", park);
     if (!P || !host) return;
     host.innerHTML = P.map(function (sl, i) {
-      var cap = sl[1].replace(/<[^>]+>/g, ""), label = (sl[1].match(/<b>(.*?):?<\/b>/) || ["", ""])[1].toLowerCase();
-      return '<figure class="jn-shot" style="--i:' + i + '" title="' + cap + '">' + (i ? '<i class="jn-tape jn-t4"></i>' : '<i class="jn-tape jn-t1"></i><i class="jn-tape jn-t2"></i>') +
-        '<div class="frame"><img src="assets/projects/' + sl[0] + '.webp" alt="' + cap + '" width="1440" height="900" loading="lazy" decoding="async" /></div><figcaption>' + label + "</figcaption></figure>";
+      var cap = sl[0] + ": " + sl[1];
+      return '<figure class="jn-shot" style="--i:' + i + '" title="' + escapeText(cap) + '">' + (i ? '<i class="jn-tape jn-t4"></i>' : '<i class="jn-tape jn-t1"></i><i class="jn-tape jn-t2"></i>') +
+        '<div class="frame">' + projectArt(sl[0], sl[1], sl[2]) + '</div><figcaption>' + escapeText(sl[0]) + "</figcaption></figure>";
     }).join("");
     $$(".jn-shot", host).forEach(function (shot) {
       shot.tabIndex = 0;
@@ -675,7 +670,7 @@
       if (turning || (viewer && viewer.open)) { resizePending = true; return; }
       book.classList.add("is-measuring");
       // never shorter than a diary page: portrait, a little taller than wide
-      var height = Math.round((single ? book.offsetWidth : book.offsetWidth / 2) * (single ? 1.25 : 1.1));
+      var height = Math.round((single ? book.offsetWidth : book.offsetWidth / 2) * (single ? 1.25 : 1.2));
       pages.forEach(function (page) { height = Math.max(height, page.offsetHeight); });
       book.style.height = Math.ceil(height) + "px";
       book.classList.remove("is-measuring");
@@ -1571,6 +1566,7 @@
     if (!stage || !cv) return;
     var N = 116, F = null, summit = null, R = rng(1717);
     var ICON = {
+      top: '<path d="M3 19l9-14 9 14z M8 19l4-7 4 7"/>',
       about: '<circle cx="12" cy="8" r="3.4"/><path d="M5.5 19c.8-3.6 3.4-5.4 6.5-5.4s5.7 1.8 6.5 5.4"/>',
       services: '<circle cx="12" cy="12" r="8"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
       work: '<path d="M3.5 7.5h6l1.6 2h9.4v9h-17z"/>',
@@ -1580,9 +1576,10 @@
       pubs: '<path d="M7 3.5h7l4 4v13H7z M14 3.5v4h4 M10 12h5 M10 15.5h5"/>',
       flag: '<path d="M7 21V4 M7 4.5c3-1.5 6 1.5 10 0v8c-4 1.5-7-1.5-10 0"/>'
     };
-    var STOPS = [["#about", "About", "about", "cream", .0, "S"], ["#services", "Services", "services", "sage", .15], ["#work", "Selected work", "work", "rust", .29],
-                 ["#reviews", "Reviews", "reviews", "gold", .37], ["#experience", "Work experience", "exp", "sage", .53], ["#education", "Education", "edu", "rust", .63],
-                 ["#writing", "Publications", "pubs", "gold", .74], ["#book", "Contact", "flag", "cream", 1]];
+    var STOPS = [["#about", "About", "about", "cream", .04],
+           ["#experience", "Experience", "exp", "sage", .20], ["#services", "Expertise", "services", "sage", .36],
+           ["#writing", "Research", "pubs", "gold", .52], ["#work", "Projects", "work", "rust", .68],
+           ["#education", "Education", "edu", "rust", .84], ["#book", "Contact", "flag", "cream", 1]];
     function hRaw(u, v) {
       var d = Math.sqrt(u * u + v * v), fall = Math.max(0, Math.min(1, (0.94 - d) / 0.34));
       fall = fall * fall * (3 - 2 * fall);
@@ -1754,9 +1751,9 @@
   if (ringsEl && sliceHost && TOOLS.length) buildSlice();
 
   function buildSlice() {
-    var C = 300, zones = [[0, 80], [80, 142], [142, 198], [198, 254], [254, 290]];
-    var names = ["heartwood · languages", "ring 02 · machine learning", "ring 03 · llms & genai", "ring 04 · data & analysis", "bark · cloud & mlops"];
-    var fills = ["#7a4a2b", "#a06a41", "#c28c5d", "#dcb488", "#4a3322"];
+    var C = 300, zones = [[0, 68], [68, 116], [116, 164], [164, 212], [212, 260], [260, 290]];
+    var names = ["programming languages", "software engineering", "windows & testing", "AI / machine learning", "AI engineering", "databases & platforms"];
+    var fills = ["#7a4a2b", "#8e5c38", "#a06a41", "#bd8658", "#d2a276", "#4a3322"];
     // one shared wobble so every ring bends the way real growth rings do
     var ph = [0.7, 2.1, 4.4, 1.3];
     var ringPath = function (R) {
@@ -1797,7 +1794,7 @@
     s += '<path class="zoneline grow" data-z="4" style="--gd:.5s" d="' + ringPath(290) + '"/>';
     names.forEach(function (n, i) { s += '<text class="zlabel grow" style="--gd:' + f(i * 0.12 + 0.3) + 's"><textPath href="#zl' + i + '" startOffset="50%" text-anchor="middle">' + n.toUpperCase() + "</textPath></text>"; });
     // the tools, set into their ring
-    var byZone = [[], [], [], [], []];
+    var byZone = [[], [], [], [], [], []];
     TOOLS.forEach(function (t, i) { byZone[t.z].push(i); });
     var marks = "";
     byZone.forEach(function (list, z) {
@@ -1832,7 +1829,8 @@
       sliceTip.innerHTML = "<b>" + t.n.replace(/</g, "&lt;") + "</b><small>" + names[t.z] + "</small><span>" + t.note + "</span>";
       var px = (t.x + 20) * k + (wrap.left - host.left), py = (t.y + 20) * k + (wrap.top - host.top);
       var right = px > host.width / 2;
-      sliceTip.style.left = Math.max(0, Math.min(host.width - 230, right ? px - 250 : px + 24)) + "px";
+      var tipWidth = Math.min(280, host.width);
+      sliceTip.style.left = Math.max(0, Math.min(host.width - tipWidth, right ? px - tipWidth - 16 : px + 24)) + "px";
       sliceTip.style.top = Math.max(0, py - 40) + "px";
       sliceTip.classList.add("show");
     };
